@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>五行人格 · 完整版 | 免费开放</title>
+<style>
+  :root{
+    --bg:#0c0f0d; --card:#151a16; --card2:#1b211c; --sub:#98a49b; --line:rgba(235,240,232,.10);
+    --wood:#7fca62; --fire:#ff7043; --earth:#c9a063; --metal:#dfe3e6; --water:#5aa9e6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:#eef2ec;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  body{min-height:100vh}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;overflow:hidden}
+  .bg-glow{position:fixed;left:50%;top:-170px;transform:translateX(-50%);width:600px;height:420px;pointer-events:none;z-index:0;
+    background:radial-gradient(ellipse,rgba(127,202,98,.10),rgba(255,112,67,.08) 30%,rgba(201,160,99,.08) 50%,rgba(223,227,230,.06) 70%,rgba(90,169,230,.10) 90%,transparent)}
+  .page{display:none;padding:28px 22px 44px;position:relative;z-index:1;animation:fade .35s ease}
+  .page.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .eyebrow{font-size:11px;letter-spacing:.3em;color:var(--sub)}
+  .hero{padding-top:34px;text-align:center}
+  .seal{width:70px;height:70px;margin:0 auto 20px;border:2px solid var(--earth);border-radius:50%;display:grid;place-items:center;
+    font-size:26px;letter-spacing:-2px;color:var(--earth);box-shadow:0 0 30px rgba(201,160,99,.15);font-weight:700}
+  .hero h1{font-size:30px;margin:0 0 6px;letter-spacing:3px;font-weight:800}
+  .hero h1 small{display:block;font-size:12px;letter-spacing:.35em;color:var(--sub);font-weight:500;margin-top:10px}
+  .subtitle{color:var(--sub);font-size:14px;line-height:1.8;margin:20px auto 22px;max-width:330px}
+  . classics{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:18px;text-align:left}
+  .classics .t{font-size:12px;color:var(--earth);letter-spacing:.15em;margin-bottom:8px}
+  .classics p{font-size:12px;color:#c7d0c6;line-height:1.9;margin:0}
+  .classics p b{color:#fff}
+  .stats{display:flex;gap:8px;margin-bottom:22px}
+  .stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 4px}
+  .stat b{display:block;font-size:19px;color:#fff}
+  .stat span{font-size:10px;color:var(--sub)}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;transition:transform .15s,filter .15s}
+  .btn:active{transform:scale(.97);filter:brightness(1.12)}
+  .btn-main{background:linear-gradient(90deg,var(--wood),var(--fire),var(--earth),var(--metal),var(--water))}
+  .btn-ghost{background:var(--card2);border:1px solid var(--line)}
+  .foot{text-align:center;color:#5c685e;font-size:11px;line-height:1.7;margin-top:22px}
+
+  .q-top{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}
+  .q-num{font-size:13px;color:var(--sub);letter-spacing:.1em}
+  .q-num b{font-size:25px;color:#fff;font-weight:800}
+  .q-hint{font-size:11px;color:var(--earth);border:1px solid rgba(201,160,99,.3);border-radius:12px;padding:3px 10px}
+  .progress{height:5px;background:rgba(255,255,255,.08);border-radius:6px;margin:14px 0 26px;overflow:hidden}
+  .progress i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--wood),var(--fire),var(--earth),var(--metal),var(--water));transition:width .3s}
+  .q-text{font-size:21px;font-weight:600;line-height:1.55;margin:0 0 22px;min-height:62px}
+  .q-row{display:flex;gap:13px;align-items:flex-start}
+  .q-seal{width:44px;height:44px;flex:none;margin-top:2px;border-radius:50%;border:2px solid transparent;
+    display:grid;place-items:center;font-size:13px;font-weight:700;letter-spacing:-.5px;color:var(--earth);
+    background:linear-gradient(160deg,#171d18,#141a15) padding-box,
+      conic-gradient(var(--wood),var(--fire),var(--earth),var(--metal),var(--water),var(--wood)) border-box;
+    box-shadow:0 0 18px rgba(201,160,99,.16)}
+  .q-row .q-text{flex:1;margin:0 0 22px}
+  .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:14px 14px;margin-bottom:10px;color:#eef2ec;font-size:14px;cursor:pointer;transition:.15s}
+  .opt:active{transform:scale(.98)}
+  .opt .el{width:28px;height:28px;flex:none;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800}
+  .opt[data-e="0"] .el{background:rgba(127,202,98,.15);color:var(--wood)}
+  .opt[data-e="1"] .el{background:rgba(255,112,67,.15);color:var(--fire)}
+  .opt[data-e="2"] .el{background:rgba(201,160,99,.15);color:var(--earth)}
+  .opt[data-e="3"] .el{background:rgba(223,227,230,.14);color:var(--metal)}
+  .opt[data-e="4"] .el{background:rgba(90,169,230,.15);color:var(--water)}
+  .opt[data-e="0"]:hover{border-color:var(--wood)}.opt[data-e="1"]:hover{border-color:var(--fire)}
+  .opt[data-e="2"]:hover{border-color:var(--earth)}.opt[data-e="3"]:hover{border-color:var(--metal)}.opt[data-e="4"]:hover{border-color:var(--water)}
+  .back{background:none;border:0;color:var(--sub);font-size:13px;padding:6px 0;cursor:pointer}
+  .hint{text-align:center;color:#666f68;font-size:12px;margin-top:16px}
+
+  .res-tag{display:inline-block;font-size:11px;letter-spacing:.2em;color:var(--earth);border:1px solid rgba(201,160,99,.35);border-radius:16px;padding:4px 12px;margin-bottom:12px}
+  .res-title{font-size:30px;font-weight:800;line-height:1.25;margin:0 0 6px}
+  .res-bible{font-size:13px;color:var(--sub);margin:0 0 4px}
+  .res-bible b{color:#fff;font-size:15px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  .panel h3{font-size:14px;margin:0 0 4px;letter-spacing:.05em;color:#fff;display:flex;align-items:center;gap:8px}
+  .panel h3 .num{width:20px;height:20px;border-radius:6px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--earth)}
+  .panel .desc{font-size:11px;color:var(--sub);margin-bottom:12px;line-height:1.6}
+  #radarWrap{text-align:center;overflow-x:auto}
+  #radar{display:inline-block}
+  .pct-row{margin-bottom:10px}
+  .pct-h{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+  .pct-track{height:7px;background:rgba(255,255,255,.07);border-radius:5px;overflow:hidden}
+  .pct-track i{display:block;height:100%;border-radius:5px;transition:width .8s ease}
+  .bal-box{display:flex;align-items:center;gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .bal-ring{width:76px;height:76px;flex:none;border-radius:50%;position:relative;display:grid;place-items:center;
+    background:conic-gradient(var(--earth) var(--p,0),rgba(255,255,255,.06) 0)}
+  .bal-ring:after{content:'';position:absolute;inset:7px;background:var(--card);border-radius:50%}
+  .bal-ring b{position:relative;z-index:1;font-size:20px;color:#fff}
+  .bal-ring span{position:absolute;z-index:1;bottom:14px;font-size:8px;color:var(--sub)}
+  .bal-txt{flex:1}
+  .bal-txt h4{margin:0 0 5px;font-size:14px;color:#fff}
+  .bal-txt p{margin:0;font-size:11px;color:var(--sub);line-height:1.7}
+  .valid{font-size:11px;color:var(--sub);margin-top:12px;padding-top:10px;border-top:1px solid var(--line);line-height:1.7}
+  .valid b{color:#cfd7cc}
+  .oldword{background:rgba(201,160,99,.07);border:1px dashed rgba(201,160,99,.28);border-radius:10px;padding:9px 12px;
+    font-size:11px;color:#b9a982;line-height:1.7;margin:2px 0 12px}
+  .oldword b{color:var(--earth);font-weight:600}
+  .seg{margin-bottom:12px}
+  .seg .k{display:inline-block;font-size:11px;color:var(--earth);border:1px solid rgba(201,160,99,.3);border-radius:10px;padding:1px 8px;margin-bottom:5px}
+  .seg .v{font-size:13px;line-height:1.85;color:#e4eae1}
+  .seg .v b{color:#fff}
+  .rel-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rel{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px}
+  .rel .rt{font-size:11px;color:var(--sub);margin-bottom:4px}
+  .rel .rn{font-size:15px;font-weight:800;margin-bottom:6px}
+  .rel .rd{font-size:11px;color:#cbd3c9;line-height:1.7}
+  .rel .score{font-size:10px;color:var(--sub);margin-top:6px}
+  .diag{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+  .diag .dh{font-size:13px;font-weight:800;margin-bottom:6px}
+  .diag .dt{font-size:12px;line-height:1.85;color:#d7ded4}
+  .diag.warn{border-color:rgba(255,112,67,.4)}
+  .diag.warn .dh{color:var(--fire)}
+  .diag.good{border-color:rgba(127,202,98,.35)}
+  .diag.good .dh{color:var(--wood)}
+  .tagrow{margin-top:6px}
+  .tag{display:inline-block;font-size:11px;padding:4px 9px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin:4px 5px 0 0;color:#cfd7cc}
+  .actions{display:flex;gap:12px;margin-top:6px}
+  .actions .btn{flex:1;padding:14px;font-size:14px}
+  .toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(20px);background:#232b24;color:#fff;font-size:13px;
+    padding:10px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:.25s;z-index:9;border:1px solid var(--line)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="app">
+
+  <!-- 封面 -->
+  <section class="page active" id="page-intro">
+    <div class="hero">
+      <div class="seal">五行</div>
+      <div class="eyebrow">FIVE PHASES · CLASSICAL EDITION</div>
+      <h1>五行人格<small>古法五行 · 观形察性</small></h1>
+      <p class="subtitle">人以五行之气禀形。测你禀的是哪一行，<br>更看一行与四周的生、克、乘、侮。</p>
+      <div class="classics">
+        <div class="t">本测试所本</div>
+        <p><b>五行古义</b>：「木曰曲直，火曰炎上，土爰稼穑，金曰从革，水曰润下。」<br>
+        <b>五形之辨</b>：「先立五形，金木水火土，别其五色，异其五形之人。」<br>
+        以五行生克乘侮，观人格之动态与偏颇。</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>50</b><span>情境题</span></div>
+        <div class="stat"><b>5</b><span>行选项</span></div>
+        <div class="stat"><b>4</b><span>生克关系</span></div>
+      </div>
+      <button class="btn btn-main" onclick="go('quiz')">开始观形</button>
+      <p class="foot">本测试借五行作比喻，帮你了解自己的性格倾向，<br>不是心理测量或医学诊断，结果仅供自我了解与娱乐。</p>
+    </div>
+  </section>
+
+  <!-- 答题 -->
+  <section class="page" id="page-quiz">
+    <button class="back" onclick="go('intro')">‹ 返回</button>
+    <div class="q-top">
+      <div class="q-num"><b id="qnum">01</b> / <span id="qtotal">50</span></div>
+      <div class="q-hint">选项：木 火 土 金 水</div>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="q-row">
+      <div class="q-seal" aria-hidden="true">五行</div>
+      <h2 class="q-text" id="qtext"></h2>
+    </div>
+    <div id="opts"></div>
+    <div class="hint">凭第一直觉，选最像你的那一面</div>
+  </section>
+
+  <!-- 结果 -->
+  <section class="page" id="page-result">
+    <div class="res-tag">YOUR PHASE</div>
+    <h1 class="res-title" id="resTitle"></h1>
+    <p class="res-bible" id="resBible"></p>
+    <p class="res-bible" id="resMix"></p>
+
+    <div class="panel">
+      <h3><span class="num">壹</span>五行分布</h3>
+      <div class="desc">五行各占多少 · 挨着的是互相滋养，隔一个的是互相约束</div>
+      <div id="radarWrap"><canvas id="radar"></canvas></div>
+      <div id="pctList" style="margin-top:14px"></div>
+      <div class="bal-box">
+        <div class="bal-ring" id="balRing"><b id="balNum">0</b><span>平衡度</span></div>
+        <div class="bal-txt"><h4 id="balTitle"></h4><p id="balText"></p></div>
+      </div>
+      <div class="valid" id="valid"></div>
+    </div>
+
+    <div class="panel">
+      <h3><span class="num">贰</span>本形详解</h3>
+      <div class="desc">借传统五行之学，说清你的性格倾向</div>
+      <div class="seg"><span class="k">性格画像</span><div class="v" id="segPortrait"></div></div>
+      <div class="oldword" id="oldWord"></div>
+      <div class="seg"><span class="k">核心禀性</span><div class="v" id="segNature"></div></div>
+      <div class="seg"><span class="k">太过会怎样</span><div class="v" id="segExcess"></div></div>
+      <div class="seg"><span class="k">不及会怎样</span><div class="v" id="segDeficit"></div></div>
+    </div>
+
+    <div class="panel">
+      <h3><span class="num">叁</span>四种关系：谁滋养你 · 你滋养谁 · 你带动谁 · 谁约束你</h3>
+      <div class="desc">以你最旺的那一行为「你自己」，看它和其余四行怎么相处。括号里是这行的实际得分，可以看出这段关系是助力还是阻力。</div>
+      <div class="rel-grid" id="relGrid"></div>
+    </div>
+
+    <div class="panel">
+      <h3><span class="num">肆</span>失衡信号 · 哪里过了头</h3>
+      <div class="desc">五行互相约束本是常理；一旦管得过头，或反过来被压，就成了失衡。下面按你各项的强弱来判断。</div>
+      <div id="diagList"></div>
+    </div>
+
+    <div class="panel">
+      <h3><span class="num">伍</span>调养与相处</h3>
+      <div class="desc">借五行作比喻，仅供参考</div>
+      <div class="oldword" id="oldEmotion"></div>
+      <div class="seg"><span class="k">情志</span><div class="v" id="temper"></div></div>
+      <div class="seg"><span class="k">所宜</span><div class="v" id="suit"></div></div>
+      <div class="seg"><span class="k">相处</span><div class="v" id="social"></div></div>
+      <div class="tagrow" id="tagRow"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="go('intro')">再观一次</button>
+      <button class="btn btn-main" onclick="copyResult()">复制结果</button>
+    </div>
+    <p class="foot">五行人格用五行作比喻帮你了解自己，<br>不代表命运或健康结论。</p>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 配置：五行（索引 0木 1火 2土 3金 4水，按相生序排列） ============ */
+const EL = [
+  {
+    name:'木', color:'#7fca62', hongfan:'木曰曲直', xiang:'像树木一样，向上生长、能屈能伸',
+    oldWord:'「好有才，劳心，多忧」——古人说木行人有才气、肯操心，也容易想太多。',
+    portrait:'你像一棵树，天生往上长。有主见、讲道理、心肠软，愿意帮人一把，也懂得弯一下再站起来。你闲不住，脑子里总有下一步、下一个目标；别人还在犹豫，你已经开始行动了。你身上那股"要做对的事"的劲，常让你显得正直又有担当。',
+    nature:'你的核心是"生长"：有才气、肯用心、讲原则、待人厚道，能屈能伸还愿意扶持后辈。你心思细、想得远，也正因为想得多，常常替别人操心、给自己加压。',
+    excess:'当你这股"向上"的劲过了头，就会变得固执、好胜、不服人。你会把自己的"应该怎样"强加给只想安稳的人，显得催逼、苛刻——明明是好意，却把关系弄紧张。',
+    deficit:'当这股劲不足时，你会想得多、做得少，容易优柔寡断、情绪低落。遇到强势的人或死板的规矩，你明明有想法却不敢坚持，慢慢就把锐气磨掉了。',
+    cheng:'你催得太紧，把身边求稳的人逼得喘不过气，也忽略了打基础',
+    wu:'你把"不服管"当成正直，动不动就顶撞规矩，反而丢了分寸和支持',
+    beiCheng:'你明明有想法，却被规矩和强势的人压住，变得畏首畏尾',
+    beiWu:'你想改变，却被惰性顾虑拖着，明知该动却迟迟不动',
+    temper:'你最怕"憋着"。情绪要有个出口，别硬压——找人聊聊、做点创作、出去走走都比闷着强；一压抑就容易发火。',
+    emotion:'怒伤肝——木行对应肝，怒气最伤；宜疏泄条达，忌压抑暴怒。',
+
+    suit:'你适合先给自己攒点底气（像水养树一样多学习、多沉淀），再把才情用出来（像木头生火一样去表达、去带动别人），这样才不会空转。',
+    social:'和讲规矩的人相处，让规则当骨架你会更稳；和求稳的人相处，记得把节奏放慢一点，别总催。',
+    traits:['有主见','肯上进','心肠软','讲原则','能屈能伸','想得深']
+  },
+  {
+    name:'火', color:'#ff7043', hongfan:'火曰炎上', xiang:'像火一样，向上燃烧、照亮别人',
+    oldWord:'「有气，见事明，急心」——古人说火行人有气魄、看事透，也性子急。',
+    portrait:'你像一团火，天生爱发光。热情、直率、有气魄，看问题一眼就透，还特别愿意和人分享。你行动快、感染力强，哪里有你哪里就热闹。你相信真诚热烈地活着，比什么都重要，也常常用自己的热情感染别人。',
+    nature:'你的核心是"照亮"：热情、明理、坦率、敢说敢做，看重形象也肯分享。你反应快、上手快，是人群里的光源，别人容易被你带动起来。',
+    excess:'当你烧得太旺，就会灼人：爱争理、爱强加于人、什么都想快点看到结果。你会透支自己的精力，热情来得快去得也快，容易三分钟热度。',
+    deficit:'当火弱下去，你会变得冷淡、消极，提不起劲也缺乏持久力。遇到打击或被泼冷水，很容易自我怀疑，把本来那点热情也熄了。',
+    cheng:'你的热情太猛，烤得身边人受不了，什么都要按你的节奏来',
+    wu:'你只顾眼前痛快，把风险和约束当耳边风，容易冒进',
+    beiCheng:'你的热情被过度的谨慎浇灭，变得不敢表达、怀疑自己',
+    beiWu:'你的热忱被冷硬计较的人反压，慢慢也变得斤斤计较、没了温度',
+    temper:'你最怕"憋屈和冷淡"。情绪来了痛快发泄出来就好，但要给热情留点柴——别一直全速燃烧，学会蓄力才能烧得久。',
+    emotion:'喜伤心——火行对应心，大喜大悲都耗；宜平和节度，忌过度亢奋。',
+
+    suit:'你适合先让理想当燃料（像木生火一样有信念支撑），再把热情落到实地（像火生土一样做出成果），不然光有光没有热。',
+    social:'和沉稳的人相处，跟他学"慢下来"；和讲原则的人相处，少争对错、多给空间。',
+    traits:['热情','直率','有气魄','感染力强','看事透','行动快']
+  },
+  {
+    name:'土', color:'#c9a063', hongfan:'土爰稼穑', xiang:'像大地一样，承载万物、厚德稳当',
+    oldWord:'「安心，好利人，不喜权势」——古人说土行人内心安定、乐于助人、不爱争权。',
+    portrait:'你像大地，天生能扛事。内心安定、忠厚守信、乐于助人，不爱争权，让别人觉得靠得住。你沉稳务实，不爱虚的，别人追风口的时候，你闷头把自己的一亩三分地种好，根基越扎越深。',
+    nature:'你的核心是"承载"：内心稳、讲信用、对人厚道、不爱出风头。你是那种"有事找他准没错"的人，能接住别人的情绪和压力，是团队里可靠的基石。',
+    excess:'当你太想"稳"，就会变成控制和担忧：什么都想抓紧，怕出乱子，固执守旧、抗拒变化。你把"稳妥"过成了"停滞"，也把自己压得很累。',
+    deficit:'当你稳不住时，会缺乏担当、疑心重、容易被别人牵着走。遇到强势的人或突然的变动，你常常被动承受，心里有想法却拿不出主见。',
+    cheng:'你管得太紧、担心得太多，把灵活和变化都压住了，显得固执',
+    wu:'你用消极拖延去对抗压力，表面顺从，其实一动不动',
+    beiCheng:'你被动承受强势和变动，缺少主见，疲于应付',
+    beiWu:'你的踏实被反复无常的人带偏，承诺难兑现、根基也不稳',
+    temper:'你最怕"反复无常和悬着"。规律、安定的节奏让你舒服；别把什么都往心里攒，少一点忧思，给变化留点余地。',
+    emotion:'思伤脾——土行对应脾，想得太多最耗；宜规律安定，忌过度思虑与忧闷。',
+
+    suit:'你适合先让信念做支撑（像火生土一样有方向），再把厚德变成原则（像土生金一样立规矩），这样稳得有力量。',
+    social:'和上进的人相处，给他留方向；和灵活的人相处，给变化留余地，别什么都想抓牢。',
+    traits:['可靠','讲信用','厚道','务实','沉稳','能扛事']
+  },
+  {
+    name:'金', color:'#dfe3e6', hongfan:'金曰从革', xiang:'像金属一样，刚毅果决、有规矩',
+    oldWord:'「身清廉，急心，善为吏」——古人说金行人清正刚毅、性子急、善于决断管理。',
+    portrait:'你像一块好钢，天生讲原则。清廉刚毅、果断守规矩，看着冷静，其实心里有一股狠劲，认准了就干脆利落去执行。你重义气、讲信用，做事有章法，是那种"交给他就放心"的人。',
+    nature:'你的核心是"决断"：刚毅、果决、守规矩、执行力强，外静内悍。你重义气、讲原则，看不惯含糊和拖沓，喜欢把事情做得干净漂亮。',
+    excess:'当你这股"刚"过了头，就会苛刻冷厉：拿规矩压人、求全责备，压制别人的成长，缺少变通和温度。明明是对的事，却因为方式太硬伤了人。',
+    deficit:'当这股劲不足时，你会优柔寡断、原则松动。遇到激烈的情绪或强势的人，你的立场容易被冲垮，明知该坚持却动摇。',
+    cheng:'你拿死规矩压人、求全责备，把别人的成长空间堵死了',
+    wu:'你用冷硬去压别人的热情，动不动泼冷水、否定别人',
+    beiCheng:'你的原则被激烈的情绪冲垮，立场动摇、坚持不住',
+    beiWu:'你的刚毅被圆滑的人带偏，原则松动、随波逐流',
+    temper:'你最怕"含糊和不公"。情绪上要给自己留余地，别总绷着苛责自己苛责别人；偶尔柔软一点，不是妥协。',
+    emotion:'悲（忧）伤肺——金行对应肺，悲忧最耗；宜收敛有度，忌悲秋伤怀与苛责。',
+
+    suit:'你适合先让厚德做根基（像土生金一样有支撑），再把刚硬藏点柔（像金生水一样有弹性），这样原则才立得稳。',
+    social:'和热情的人相处，少争对错、多给空间；和上进的人相处，多给成长余地，别一上来就挑刺。',
+    traits:['刚毅','果决','讲原则','重义气','执行力强','干净利落']
+  },
+  {
+    name:'水', color:'#5aa9e6', hongfan:'水曰润下', xiang:'像水一样，往低处流、灵活通透',
+    oldWord:'「沉静多虑，善变通」——古人说水行人安静、想得多、会变通（原文措辞偏贬，这里作中性转述）。',
+    portrait:'你像水，天生会变通。沉静、有智谋、包容、脑子转得快，懂得以柔克刚。你心思细、适应力强，遇到阻碍就绕过去，总能找到路。你不爱硬碰硬，更喜欢观察、琢磨、伺机而动。',
+    nature:'你的核心是"通透"：沉静、有谋略、包容、会变通，以柔克刚。你心思细腻、适应力强，看人看事都比别人多一层，是人群里最会转弯的那个。',
+    excess:'当你太"顺"了，就会变成过度审慎：想太多、怕太多，把别人的热情浇灭；遇事就躲、逃避责任，久了就漂泊无根、没了担当。',
+    deficit:'当水弱下去，你会浮躁、少谋、缺乏韧性。现实的压力一大，你的思虑和灵活就被框死，束手束脚施展不开。',
+    cheng:'你想得太多、太小心，把别人的热情都浇灭了',
+    wu:'你只会绕着走，逃避责任和约束，显得没担当',
+    beiCheng:'你的思虑被现实框死，束手束脚、施展不开',
+    beiWu:'你的沉静被浮躁热情带偏，失去定力、随波逐流',
+    temper:'你最怕"被逼和紧绷"。从容安定的节奏最适合你；别总熬夜多虑、把心思憋在心里，找人聊聊让情绪流动起来。',
+    emotion:'恐伤肾——水行对应肾，恐惧多虑最耗；宜安定从容，忌熬夜劳神。',
+
+    suit:'你适合先让原则做源头（像金生水一样有主心骨），再让智慧去生长（像水生木一样有方向），这样灵活才不会变成游移。',
+    social:'和踏实的人相处，给他安全感；和热情的人相处，跟他学行动力，别总停在"想想"。',
+    traits:['沉静','有谋略','包容','会变通','心思细','以柔克刚']
+  }
+];
+
+/* 相生：我生者=(i+1)%5，生我者=(i+4)%5 */
+const WO_SHENG=[1,2,3,4,0];
+const SHENG_WO=[4,0,1,2,3];
+/* 相克：我克者=KE[i]，克我者=BEI[i] */
+const WO_KE=[2,3,4,0,1];
+const KE_WO=[3,4,0,1,2];
+
+/* 选项顺序固定为 木0 火1 土2 金3 水4 */
+const Q=[
+{q:'团队遇到突发危机，你通常？',a:['提出长远方案，带大家往前走','立刻行动，用热情带动士气','先稳住局面，让大家安心','站出来拍板，扛最难的部分','观察形势，找最灵活的突破口']},
+{q:'朋友被人欺负来找你，你第一反应？',a:['陪他成长，帮他强大起来','拉他出去痛快一场，先疏散情绪','默默守着，做他坚实的后盾','替他出头，讨个公道','出主意，帮他机智化解']},
+{q:'突然多出一整天自由时间，你会？',a:['学点新东西，为将来铺路','约人热闹，把日程排满','大扫除加做顿好饭，过踏实','把拖了很久的硬事办掉','随性逛逛，走到哪算哪']},
+{q:'面对一个从未做过的新任务？',a:['先规划步骤，一步步攻克','先干再说，边做边调整','慢慢来，把基础打扎实','接下来，越难越有成就感','找捷径，用巧劲解决']},
+{q:'你最不能忍受的是？',a:['停滞不前、不思进取','冷冰冰、没有热情','浮躁轻浮、没有根基','不讲规则、没有担当','死板僵化、不懂变通']},
+{q:'做重要决定时，你更相信？',a:['长远的规划和价值','内心的冲动和热情','过往经验和现实条件','自己的判断和原则','直觉和当下的形势']},
+{q:'被人误会了，你会？',a:['用时间慢慢证明自己','当场爆发，讨个说法','先忍下，事缓则圆','当面说清楚，不含糊','笑笑不解释，随它去']},
+{q:'你理想的生活状态是？',a:['不断成长，有奔头','精彩热闹，被人围着','安稳踏实，岁月静好','有掌控感，说了算','自由灵活，无拘无束']},
+{q:'一群人讨论时，你通常？',a:['引导方向，照顾每个人','带头发言，点燃气氛','认真倾听，做可靠支撑','抓重点，快速下结论','抛新角度，活跃思路']},
+{q:'感情里你最看重？',a:['共同成长','热烈和被需要','稳定和归属感','义气和忠诚','默契和新鲜感']},
+{q:'遇到不公平的事？',a:['提升自己，用实力说话','当场发作，绝不忍','先消化，慢慢找机会','站出来争，讨回公道','换个赛道，绕开它']},
+{q:'你的桌面通常是？',a:['分类清楚，便于生长','随手放，热闹堆叠','稳稳当当，东西都踏实','井然有序，棱角分明','看似乱，但自己找得到']},
+{q:'压力大到爆时，你会？',a:['拆解目标，各个击破','动起来，跑一圈或吼一嗓','慢慢消化，睡一觉再说','迎上去，直接把它解决','换个环境，先放松一下']},
+{q:'你更愿意被描述为？',a:['上进、有爱心','热情、有感染力','踏实、值得信任','可靠、有原则','聪明、灵活']},
+{q:'计划突然被打乱？',a:['调整方向，继续前进','无所谓，看心情重来','有点烦，但慢慢适应','立刻修正，重新掌控','顺势而为，还挺好玩']},
+{q:'看到别人成功，你的感觉？',a:['向他学习，吸收养分','为他欢呼，然后更燃','替他高兴，稳住自己节奏','我也行，暗自较劲','换个角度，找自己的路']},
+{q:'你说话的风格更接近？',a:['温和，有条理','热烈，感染力强','朴实，实在','直接，一针见血','幽默，机智']},
+{q:'旅行时你更喜欢？',a:['深度游，了解当地文化','热闹打卡，认识新朋友','慢节奏，吃好睡好','目标明确，攻克地标','随性漂，发现惊喜']},
+{q:'朋友低落找你倾诉？',a:['陪他一点点走出来','拉他出去，用热情感染','安静陪着，递杯热茶','帮他分析问题，给方案','逗他开心，换个思路']},
+{q:'你最容易上瘾的是？',a:['学习新知的成长感','被关注和喝彩','安稳舒适的日常','掌控局面的成就感','琢磨人心的趣味']},
+{q:'面对权威或规则？',a:['尊重，但保持独立','直言不讳，不怕冲突','守规矩，踏实服从','有理有据，敢质疑','灵活周旋，不硬碰']},
+{q:'你给人的第一印象？',a:['清爽，有书卷气','明亮，笑容有感染力','稳重，让人安心','有气场，不好惹','灵动，眼神有光']},
+{q:'花钱的方式？',a:['投资自己和成长','当下的快乐最重要','精打细算，留后路','花在刀刃上，重品质','看心情，随性花']},
+{q:'你更喜欢的天气？',a:['春雨绵绵，万物生长','烈日当空，热烈鲜活','风和日丽，温吞舒适','秋高气爽，清朗利落','阴晴不定，有变化']},
+{q:'有人求助但很麻烦？',a:['帮他理清，教他方法','热血上头，先答应再说','量力而行，稳稳接住','既然答应就扛到底','看有没有更省力的办法']},
+{q:'你对「承诺」的态度？',a:['慎重承诺，长期兑现','当场答应，热情满满','少说多做，慢慢兑现','一诺千金，说到做到','灵活看待，因时制宜']},
+{q:'你更擅长的领域？',a:['规划和培育','表达和动员','坚守和积累','决断和执行','洞察和应变']},
+{q:'争执中你通常会？',a:['就事论事，寻求共识','情绪上头，火力全开','先退一步，以静制动','摆事实讲道理，寸步不让','四两拨千斤，化解于无形']},
+{q:'你最想要的超能力？',a:['让万物生长的力量','点燃一切的热情光波','不动如山的守护','一剑封喉，瞬间决断','随心所欲的变身']},
+{q:'收到批评时？',a:['记下来，慢慢改进','先不服，再慢慢消化','默默记心里，踏实改','有则改之，当场认','听听就好，灵活吸收']},
+{q:'理想的朋友是？',a:['上进、能一起成长','热情、能一起疯','踏实、能托付','讲义气、靠得住','有趣、点子多']},
+{q:'一段关系变淡了，你会？',a:['主动维系，重新连接','拉一把，让它热闹起来','放在心里，慢慢等','直接问清楚，不拖着','顺其自然，缘来缘去']},
+{q:'你做事的节奏？',a:['稳步推进，一步步来','风风火火，先冲为敬','不慌不忙，稳扎稳打','快刀斩乱麻','见招拆招，随机应变']},
+{q:'你希望别人记住你的？',a:['成长和善意','热情和光芒','可靠和温暖','担当和正义','机智和通透']},
+{q:'深夜独处时常在想？',a:['未来还能长多高','明天又要燃烧了','日子安稳就好','还有哪些仗没打完','这世界真有意思']},
+{q:'面对一个需要长期投入的项目？',a:['愿意从头培育，看它一点点长大','先点燃热情，号召大家一起','稳扎稳打，先把地基打牢','定好规则标准，严格执行','边走边看，随时调整方向']},
+{q:'别人提反对意见时？',a:['坚持自己判断，除非说到点上','当场辩论，非要说清楚','听着，慢慢消化不一定采纳','看是否有理，有理就改','先不表态，回头再想']},
+{q:'你觉得自己的韧劲更像？',a:['像树，风大弯一弯但不倒','像火，越烧越旺但易熄','像大地，压不垮但难移动','像金属，宁折不弯','像流水，绕过去总能到']},
+{q:'整理房间时你最在意？',a:['有没有摆放出生长感','气氛亮不亮堂热不热闹','物件是否结实、各得其所','是否整齐划一井井有条','顺手就好，怎么方便怎么来']},
+{q:'团队里你更常扮演？',a:['提出新方向的人','鼓舞士气的人','默默补位的人','把关决策的人','出点子破局的人']},
+{q:'面对一个未知领域？',a:['好奇，想去探索开拓','兴奋，想马上试一试','谨慎，先看别人怎么做','先研究规则再动手','先观察收集信息']},
+{q:'情绪低落时你如何恢复？',a:['做点有创造性的事疏解掉','痛痛快快发泄出来就好','睡一觉吃点好的慢慢缓','独处冷静，自己消化','找人聊聊，随它流走']},
+{q:'你更看重哪种关系？',a:['能一起成长进步','能一起开心热闹','能长久依靠信任','能彼此信守约定','能懂你有默契']},
+{q:'当计划与现实冲突？',a:['调整计划但方向不变','索性推翻重来换个玩法','接受现实慢慢适应','按原计划执行到底','顺势改变另找出路']},
+{q:'你给自己的标签是？',a:['有想法、有韧劲','真诚、有感染力','靠谱、能担事','讲原则、有效率','想得深、应变快']},
+{q:'学习新东西时？',a:['刨根问底，理解原理','边做边学，热情高涨','一步一脚印反复巩固','抓要点快速掌握规则','到处搜集融会贯通']},
+{q:'面对竞争你通常？',a:['当成成长的机会','很兴奋，就想赢','不太在意，做好自己','制定策略务求必胜','避开锋芒找捷径']},
+{q:'做重要选择时更依赖？',a:['内心的价值观','当下的感觉','过往的经验','逻辑和原则','直觉和情报']},
+{q:'你认为最好的状态是？',a:['不断生长，有奔头','尽情燃烧，有热情','安稳踏实，有根基','清明有序，有章法','灵动通透，有空间']},
+{q:'如果一个计划推进不下去，你多半会？',a:['换条路继续生长，不轻言放弃','重新点燃热情，拉人再冲一次','先停下来巩固已有的基础','回头检查规则和流程哪里出了问题','暂时搁置，等时机和条件成熟']}
+];
+/* ============ 配置结束 ============ */
+
+let idx=0;
+const ans=new Array(Q.length).fill(null);
+
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(id==='quiz')renderQ();
+  if(id==='result')renderResult();
+  window.scrollTo(0,0);
+}
+function renderQ(){
+  const q=Q[idx];
+  document.getElementById('qnum').textContent=String(idx+1).padStart(2,'0');
+  document.getElementById('qtotal').textContent=Q.length;
+  document.getElementById('qtext').textContent=q.q;
+  const box=document.getElementById('opts');box.innerHTML='';
+  q.a.forEach((txt,e)=>{
+    const b=document.createElement('button');b.className='opt';b.dataset.e=e;b.onclick=()=>pick(e);
+    b.innerHTML='<span class="el">'+EL[e].name+'</span><span>'+txt+'</span>';
+    box.appendChild(b);
+  });
+  document.getElementById('bar').style.width=(idx/Q.length*100)+'%';
+}
+function pick(v){ans[idx]=v;if(idx<Q.length-1){idx++;renderQ();}else{idx=0;go('result');}}
+document.addEventListener('keydown',e=>{if(!document.getElementById('page-quiz').classList.contains('active'))return;const n=parseInt(e.key,10);if(n>=1&&n<=5)pick(n-1);});
+
+function tally(){
+  const s=[0,0,0,0,0];
+  ans.forEach(a=>{if(a!==null)s[a]++;});
+  const total=s.reduce((a,b)=>a+b,0)||1;
+  const pct=s.map(x=>Math.round(x/total*100));
+  const order=s.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v);
+  return {s,pct,order,main:order[0].i,weak:order[order.length-1].i};
+}
+
+function renderResult(){
+  const R=tally(), m=R.main, M=EL[m], mp=R.pct[m];
+  const second=R.order[1].i;
+
+  document.getElementById('resTitle').textContent='你的主形 · '+M.name+'形人';
+  document.getElementById('resTitle').style.color=M.color;
+  document.getElementById('resBible').innerHTML='<b>'+M.hongfan+'</b> · '+M.xiang;
+  document.getElementById('resMix').innerHTML='次禀 '+EL[second].name+' 气（'+R.pct[second]+'%） · '+'最少 '+EL[R.weak].name+' 气（'+R.pct[R.weak]+'%）';
+
+  // 分布
+  const pl=document.getElementById('pctList');pl.innerHTML='';
+  R.pct.forEach((p,i)=>{
+    const row=document.createElement('div');row.className='pct-row';
+    row.innerHTML='<div class="pct-h"><span style="color:'+EL[i].color+'">'+EL[i].name+' · '+EL[i].hongfan+'</span><span>'+p+'%</span></div>'+
+      '<div class="pct-track"><i style="width:'+p+'%;background:'+EL[i].color+'"></i></div>';
+    pl.appendChild(row);
+  });
+  drawRadar(R.pct);
+
+  // 格局平衡度：占比标准差越小越均衡
+  const avg=R.pct.reduce((a,b)=>a+b,0)/5;
+  const sd=Math.sqrt(R.pct.reduce((a,b)=>a+(b-avg)*(b-avg),0)/5);
+  const bal=Math.max(0,Math.min(100,Math.round(100-sd*2.4)));
+  document.getElementById('balRing').style.setProperty('--p',bal+'%');
+  document.getElementById('balNum').textContent=bal;
+  const bt=bal>=80?'五行匀洽':bal>=60?'略有偏重':bal>=40?'偏性鲜明':'一行独旺';
+  const bd=bal>=80?'五行分布很均衡，既有冲劲也有韧性，适应力强。':
+           bal>=60?'有一两行略重，整体仍算调和。':
+           bal>=40?'主副两行突出，性格鲜明，宜扬长补短。':
+           '某一行明显独旺，特质强烈但也易偏枯，注意补其不足。';
+  document.getElementById('balTitle').textContent=bt;
+  document.getElementById('balText').textContent=bd;
+
+  // 作答效度：极端作答（几乎全选同一行）提示
+  const maxPick=Math.max(...R.s);
+  const valid=document.getElementById('valid');
+  if(maxPick>=R.s.reduce((a,b)=>a+b,0)*0.7)
+    valid.innerHTML='<b>作答提示：</b>你的选择高度集中在 '+EL[R.main].name+' 行，可能是真实偏好，也可能是随手选。若是后者，结果参考性会下降。';
+  else
+    valid.innerHTML='<b>作答效度：</b>五行选择分布正常，结果可作参考。';
+
+  // 本形：白话画像为主，古文只作小字注
+  document.getElementById('segPortrait').textContent=M.portrait;
+  document.getElementById('oldWord').innerHTML='<b>古语参考：</b>'+M.oldWord;
+  document.getElementById('segNature').textContent=M.nature;
+  document.getElementById('segExcess').textContent=M.excess;
+  document.getElementById('segDeficit').textContent=M.deficit;
+
+  // 生克关系：大白话为主，古语只作括号里的注
+  const rel=[
+    {t:'滋养你的人',i:SHENG_WO[m],d:EL[SHENG_WO[m]].name+'滋养'+M.name+'（古人称「'+EL[SHENG_WO[m]].name+'生'+M.name+'」）：它给你托底、补底气，'+EL[SHENG_WO[m]].traits.slice(0,3).join('、')+'。你缺劲的时候，可以从它身上找力量。'},
+    {t:'你带出的人',i:WO_SHENG[m],d:M.name+'滋养'+EL[WO_SHENG[m]].name+'（古人称「'+M.name+'生'+EL[WO_SHENG[m]].name+'」）：你的这股劲，会养出'+EL[WO_SHENG[m]].name+'的'+EL[WO_SHENG[m]].traits.slice(0,2).join('、')+'，是你的付出和成果。'},
+    {t:'你能带动的人',i:WO_KE[m],d:M.name+'约束'+EL[WO_KE[m]].name+'（古人称「'+M.name+'克'+EL[WO_KE[m]].name+'」）：'+EL[WO_KE[m]].name+'是你能主导、约束的一面；'+(R.pct[WO_KE[m]]<15?'它偏弱，你容易管得太紧、逼得太狠，别把关系弄僵。':'它有力，能和你相互制衡。')},
+    {t:'会约束你的人',i:KE_WO[m],d:EL[KE_WO[m]].name+'约束'+M.name+'（古人称「'+EL[KE_WO[m]].name+'克'+M.name+'」）：它是管住你的规矩和外力；'+(R.pct[KE_WO[m]]<15?'它偏弱，没人拦着你，容易失了分寸。':'它有力，让你心里有数、行事有度。')}
+  ];
+  const rg=document.getElementById('relGrid');rg.innerHTML='';
+  rel.forEach(r=>{
+    const d=document.createElement('div');d.className='rel';
+    d.innerHTML='<div class="rt">'+r.t+'</div><div class="rn" style="color:'+EL[r.i].color+'">'+EL[r.i].name+'</div>'+
+      '<div class="rd">'+r.d+'</div><div class="score">'+EL[r.i].name+'得分 '+R.pct[r.i]+'%</div>';
+    rg.appendChild(d);
+  });
+
+  // 失衡诊断：先说人话，古语放括号里作注
+  const dl=document.getElementById('diagList');dl.innerHTML='';
+  const addDiag=(title,text,cls)=>{
+    const d=document.createElement('div');d.className='diag '+cls;
+    d.innerHTML='<div class="dh">'+title+'</div><div class="dt">'+text+'</div>';dl.appendChild(d);
+  };
+  const hi=mp>=30, lo=mp<=15;
+  const wk=R.weak, wkp=R.pct[wk];
+  if(hi){
+    if(R.pct[WO_KE[m]]<16) addDiag('用力过猛 · 压住了'+EL[WO_KE[m]].name,'你的'+M.name+'劲偏旺，'+EL[WO_KE[m]].name+'这一面却偏弱，于是你管得太多、逼得太紧（古人称「相乘」）：'+M.cheng+'。这是失衡的第一个信号。','warn');
+    if(R.pct[KE_WO[m]]<16) addDiag('没了约束 · 顶撞规矩','本该管住你的'+EL[KE_WO[m]].name+'偏弱，你反过来压过了它（古人称「相侮」）：'+M.wu+'。','warn');
+  }
+  if(lo){
+    if(R.pct[KE_WO[m]]>=27) addDiag('被压住了 · '+EL[KE_WO[m]].name+'太强','你的'+M.name+'劲不足，'+EL[KE_WO[m]].name+'却偏旺，把你克得太狠（古人称「相乘」）：'+M.beiCheng+'。','warn');
+    if(R.pct[WO_KE[m]]>=27) addDiag('反被欺负 · '+EL[WO_KE[m]].name+'翻脸','你的'+M.name+'劲不足，连本该你主导的'+EL[WO_KE[m]].name+'都反过来压你（古人称「相侮」）：'+M.beiWu+'。','warn');
+  }
+  if(mp>=27&&mp<=34&&R.pct[second]>=24)
+    addDiag('刚柔搭配得好 · '+M.name+'配'+EL[second].name,M.name+'和'+EL[second].name+'两样都强，又彼此帮衬，你既有冲劲又能稳住，是比较理想的搭配（古人称「相济」）。','good');
+
+  // 补泻：太旺借"你带出的人"疏导，太弱借"滋养你的人"补起
+  const w=wk, wm=R.pct[w];
+  const motherOfWeak=SHENG_WO[w], childOfMain=WO_SHENG[m];
+  if(hi&&R.pct[childOfMain]<18)
+    addDiag('太旺要疏导 · 借'+EL[childOfMain].name+'泄劲','你的'+M.name+'劲偏旺，却没处使，憋得慌。办法是多走'+EL[childOfMain].name+'的路子——'+EL[childOfMain].traits.slice(0,3).join('、')+'，把多余的劲疏导出去（古人称「实则泻其子」），反而是成全自己。','good');
+  if(wm<=13&&R.pct[motherOfWeak]>=18)
+    addDiag('太弱要补 · 借'+EL[motherOfWeak].name+'补'+EL[w].name,'你最弱的是'+EL[w].name+'（'+wm+'%），想补它，不妨先从'+EL[motherOfWeak].name+'入手——'+EL[motherOfWeak].traits.slice(0,3).join('、')+'。'+EL[motherOfWeak].name+'足了，'+EL[w].name+'才养得起来（古人称「虚则补其母」）。','good');
+
+  if(!dl.children.length)
+    addDiag('平和 · 各方面都照顾到了','五行分布比较均衡，没有哪一面明显过强或过弱。有冲劲也有约束，彼此配合得好，是比较理想的状态。','good');
+
+  // 调养
+  document.getElementById('oldEmotion').innerHTML='<b>古语参考：</b>'+M.emotion;
+  document.getElementById('temper').textContent=M.temper;
+  document.getElementById('suit').textContent=M.suit;
+  document.getElementById('social').textContent=M.social;
+  const tr=document.getElementById('tagRow');tr.innerHTML='';
+  M.traits.forEach(t=>{const e=document.createElement('span');e.className='tag';e.textContent=t;tr.appendChild(e);});
+
+  window._r={M,mp,second:EL[second].name};
+}
+function drawRadar(p){
+  const cv=document.getElementById('radar');const dpr=window.devicePixelRatio||1,S=300;
+  cv.width=S*dpr;cv.height=S*dpr;cv.style.width=S+'px';cv.style.height=S+'px';
+  const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const cx=S/2,cy=S/2+4,R=95,n=5,ang=i=>-Math.PI/2+i*2*Math.PI/n;
+  for(let k=1;k<=4;k++){
+    c.beginPath();
+    for(let i=0;i<n;i++){const r=R*k/4,x=cx+Math.cos(ang(i))*r,y=cy+Math.sin(ang(i))*r;i?c.lineTo(x,y):c.moveTo(x,y);}
+    c.closePath();c.strokeStyle='rgba(255,255,255,'+(k===4?.22:.08)+')';c.lineWidth=1;c.stroke();
+  }
+  for(let i=0;i<n;i++){
+    c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(ang(i))*R,cy+Math.sin(ang(i))*R);
+    c.strokeStyle='rgba(255,255,255,.06)';c.stroke();
+    const lx=cx+Math.cos(ang(i))*(R+22),ly=cy+Math.sin(ang(i))*(R+22);
+    c.fillStyle=EL[i].color;c.font='bold 14px -apple-system,sans-serif';
+    c.textAlign=Math.cos(ang(i))>.3?'left':(Math.cos(ang(i))<-.3?'right':'center');
+    c.textBaseline=Math.sin(ang(i))>.3?'top':(Math.sin(ang(i))<-.3?'bottom':'middle');
+    c.fillText(EL[i].name,lx,ly);
+  }
+  c.beginPath();
+  for(let i=0;i<n;i++){const r=R*p[i]/100,x=cx+Math.cos(ang(i))*r,y=cy+Math.sin(ang(i))*r;i?c.lineTo(x,y):c.moveTo(x,y);}
+  c.closePath();
+  const g=c.createLinearGradient(0,0,S,S);EL.forEach((el,i)=>g.addColorStop(i/4,el.color));
+  c.globalAlpha=.3;c.fillStyle=g;c.fill();c.globalAlpha=1;
+  c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1.5;c.stroke();
+  for(let i=0;i<n;i++){const r=R*p[i]/100;c.beginPath();c.arc(cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r,3,0,7);c.fillStyle=EL[i].color;c.fill();}
+}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+function copyResult(){
+  const r=window._r;if(!r)return;
+  const txt='【五行人格·完整版】\n主形：'+r.M.name+'形人（'+r.mp+'%）\n'+r.M.portrait+'\n次禀：'+r.second+'\n（古语参考：'+r.M.hongfan+'）\n依据传统五行之学，仅供自我了解与娱乐。';
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>toast('已复制')).catch(()=>fallback(txt));}else fallback(txt);
+}
+function fallback(t){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('已复制');}catch(e){toast('复制失败');}document.body.removeChild(ta);}
+</script>
+</body>
+</html>

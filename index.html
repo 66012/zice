@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>自测小站</title>
+<style>
+  :root{
+    --bg:#0c0f0d; --card:#151a16; --card2:#1b211c; --line:rgba(235,240,232,.10);
+    --sub:#98a49b; --earth:#c9a063;
+    --wood:#7fca62; --fire:#ff7043; --metal:#dfe3e6; --water:#5aa9e6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:#eef2ec;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  body{min-height:100vh}
+  .app{max-width:480px;margin:0 auto;padding:44px 22px 40px;position:relative}
+
+  .glow{position:fixed;left:50%;top:-180px;transform:translateX(-50%);width:620px;height:420px;pointer-events:none;
+    background:radial-gradient(ellipse,rgba(127,202,98,.10),rgba(255,112,67,.07) 30%,rgba(201,160,99,.08) 50%,rgba(223,227,230,.05) 70%,rgba(90,169,230,.09) 90%,transparent)}
+
+  header{text-align:center;position:relative;z-index:1;margin-bottom:34px}
+  .mark{width:62px;height:62px;margin:0 auto 20px;border-radius:50%;border:1.5px solid transparent;
+    display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--earth);letter-spacing:-1px;
+    background:linear-gradient(160deg,#171d18,#141a15) padding-box,
+      conic-gradient(var(--wood),var(--fire),var(--earth),var(--metal),var(--water),var(--wood)) border-box;
+    box-shadow:0 0 26px rgba(201,160,99,.16)}
+  h1{margin:0 0 8px;font-size:23px;letter-spacing:3px;font-weight:800}
+  header p{margin:0;font-size:12.5px;color:var(--sub);line-height:1.8}
+
+  .list{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px}
+  a.item{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;transition:.16s}
+  a.item:active{transform:scale(.985);border-color:rgba(201,160,99,.4)}
+  .badge{width:46px;height:46px;flex:none;border-radius:50%;border:1.5px solid transparent;
+    display:grid;place-items:center;font-size:13px;font-weight:700;letter-spacing:-.5px;color:var(--earth);
+    background:linear-gradient(160deg,#171d18,#141a15) padding-box,
+      conic-gradient(var(--wood),var(--fire),var(--earth),var(--metal),var(--water),var(--wood)) border-box}
+  .txt{flex:1;min-width:0}
+  .txt b{display:block;font-size:15.5px;font-weight:700;margin-bottom:5px}
+  .txt span{display:block;font-size:11.5px;color:var(--sub);line-height:1.6}
+  .arrow{color:#4d5750;font-size:22px;line-height:1;flex:none}
+
+  .note{position:relative;z-index:1;margin-top:26px;padding:14px 16px;border:1px dashed var(--line);
+    border-radius:14px;font-size:11.5px;color:#6e7a71;line-height:1.9}
+  .note b{color:#9aa69c;font-weight:600}
+
+  footer{position:relative;z-index:1;text-align:center;color:#4e5a51;font-size:11px;line-height:1.8;margin-top:34px}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="app">
+
+  <header>
+    <div class="mark">自测</div>
+    <h1>自测小站</h1>
+    <p>选一个开始，把你想弄明白的那件事<br>先弄明白一点</p>
+  </header>
+
+  <div class="list">
+    <a class="item" href="wuxing/">
+      <div class="badge">五行</div>
+      <div class="txt">
+        <b>五行人格 · 完整版</b>
+        <span>50 道情境题 · 约 5 分钟 · 看你的主形与四行关系</span>
+      </div>
+      <div class="arrow">›</div>
+    </a>
+  </div>
+
+  <div class="note">
+    <b>关于结果</b>：答题全程在你的设备上完成，答案和结果不会上传，关掉页面就散了。想留着，答题结束后点「复制结果」。
+  </div>
+
+  <footer>
+    内容仅供自我了解与娱乐，不作心理或医学诊断依据。
+  </footer>
+
+</div>
+</body>
+</html>
